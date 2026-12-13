@@ -4,6 +4,13 @@ Compare ERP and POS CSV exports by business key with decimal tolerances and dupl
 
 Python 3.10+ · MIT · Local processing · No runtime dependencies
 
+## Interactive preview
+
+Download and extract the repository, then run `python ui.py` from its root.
+Open the printed loopback URL if your browser does not launch. The example runs immediately. Paste text or select two UTF-8 files up to 5 MB each, choose **Compare**, and download the JSON report. **Load example** restores the sample. Stop with Ctrl+C.
+
+The viewer uses temporary files on your machine and the same Python comparison engine as the CLI. Use the CLI for automation. The viewer runs from source and is not installed by pip.
+
 ## Try it
 
 A sale can have the correct total and still carry the wrong tax. This fixture also reuses invoice 001 across two stores. Compare both parts of the key to avoid false matches.

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ReconCheck</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f6;color:#132e42;margin:0;font:16px/1.5 system-ui}main{max-width:1050px;margin:auto;padding:5vh 4vw}h1{letter-spacing:-.05em;font-size:clamp(32px,5vw,52px);margin:10px 0}p{margin:0 0 22px}small{color:#416174}header{color:#007669;font-weight:700;letter-spacing:.12em;font-size:12px}section{background:white;border:1px solid #dae4e9;border-radius:16px;padding:22px;margin:16px 0}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}label{font-weight:600;font-size:14px;min-width:0}textarea,input{display:block;width:100%;border:1px solid #b5c9d1;border-radius:7px;padding:9px;margin:6px 0 10px;color:inherit}textarea{height:165px;resize:vertical;background:#f8fafb;font:14px/1.5 monospace}button,a{cursor:pointer;font:600 14px system-ui;padding:12px 16px;border:0;border-radius:8px;color:#075953;background:#e5f4f1;display:inline-block;margin:12px 4px 0 0}button:first-of-type{background:#09685e;color:white}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:10px;border-bottom:1px solid #dee8eb;overflow-wrap:anywhere}th{color:#416174}h2{font-size:19px;margin:0 0 12px}[hidden]{display:none}#out{overflow:auto}
+</style><main><header>INTEGRATION TOOLS &nbsp; / &nbsp; LOCAL SESSION</header><h1>ReconCheck</h1><p>Match invoices across stores and isolate tax, total and key differences.</p>
+<section><div class="grid"><label>Source · CSV<input type=file id=f1><textarea id=a></textarea></label><label>Target · CSV<input type=file id=f2><textarea id=b></textarea></label></div><div class="grid"><label>Keys<input id="keys" value="store,id:ref"></label><label>Amounts<input id="amounts" value="total:gross,tax"></label><label>Tolerance<input id="tol" value="0.01"></label></div><small>Separate columns with commas. Use source:target to map different names.</small>
+<div><button id=run>Compare</button><button id=sample>Load example</button><button id=clear>Clear</button></div></section>
+<section id=out aria-live=polite><h2 id=statusline></h2><table id=rows></table><a hidden id=save download="comparison.json">Download JSON</a></section>
+<small>Files stay on this computer. Reports may contain identifiers. Close the server with Ctrl+C.</small></main>
+<script>
+const el=id=>document.getElementById(id), val=id=>el(id)?.value, demo=["store,id,total,tax\nA,001,115.00,15\nA,002,230,30\nA,003,40,0\nA,003,40,0\nB,001,10,0\n", "store,ref,gross,tax\nA,001,115,15\nA,002,230,28\nA,003,40,0\nB,004,10,0\n"];
+let version=0;
+function reset(msg='Ready to compare'){
+ version++; el('statusline').textContent=msg;el('rows').replaceChildren();
+ if(el('save').href)URL.revokeObjectURL(el('save').href);
+ el('save').hidden=true
+}
+function fill(d){['a','b'].forEach((k,i)=>{el(k).value=d[i];el('f'+(i+1)).value='' });
+ for(const k of ['keys','amounts','tol'])if(el(k))el(k).value=el(k).defaultValue;reset()}
+function row(cells,tag='td'){let tr=el('rows').insertRow();for(let v of cells){let c=document.createElement(tag);c.textContent=v;tr.append(c)}}
+async function compare(){
+ reset('Comparing...');let current=version;
+ try{let res=await fetch('/compare',{method:'POST',headers:{'Content-Type':'application/json','X-Session':'TOKEN'},body:JSON.stringify(['a','b','keys','amounts','tol'].map(val))});
+ let r=await res.json();if(current!==version)return;if(r.error)throw Error(r.error);
+ el('statusline').textContent=r.matched+' of '+r.keys+' keys matched | '+r.issues.length+' exceptions';row(['Key','Finding','Rows (L / R)','Amount changes'],'th');for(let c of r.issues)row([c.key.join(' / '),c.problems.join(', '),c.counts.join(' / '),c.changes.map(x=>x.field+' '+x.source+' to '+x.target+' (delta '+x.delta+')').join(', ')])
+ el('save').href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));el('save').hidden=false
+ }catch(e){if(current===version)reset(e.message)}
+}
+document.oninput=()=>reset();
+for(let [id,key] of [['f1','a'],['f2','b']])el(id).onchange=async e=>{let f=e.target.files[0];if(!f)return;el(key).value='';if(f.size>5000000)return reset('Choose a file under 5 MB');let text=await f.text();if(e.target.files[0]===f){el(key).value=text;reset()}};
+el('run').onclick=compare;el('sample').onclick=()=>{fill(demo);compare()};el('clear').onclick=()=>fill(['','']);fill(demo);compare()
+</script></html>
