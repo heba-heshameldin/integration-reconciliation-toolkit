@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "integration-reconciliation-toolkit"
+version = "0.1.0"
+description = "Compare ERP and POS CSV exports by business key with decimal tolerances and duplicate detection."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name="Heba Hesham"}]
+[project.scripts]
+reconcheck = "reconcheck:main"
+[tool.setuptools]
+py-modules = ["reconcheck"]

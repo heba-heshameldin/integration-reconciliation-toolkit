@@ -1,0 +1,69 @@
+{
+  "keys": 5,
+  "matched": 1,
+  "issues": [
+    {
+      "key": [
+        "A",
+        "002"
+      ],
+      "counts": [
+        1,
+        1
+      ],
+      "problems": [
+        "mismatch"
+      ],
+      "changes": [
+        {
+          "field": "tax",
+          "source": "30",
+          "target": "28",
+          "delta": "-2"
+        }
+      ]
+    },
+    {
+      "key": [
+        "A",
+        "003"
+      ],
+      "counts": [
+        2,
+        1
+      ],
+      "problems": [
+        "duplicate_source"
+      ],
+      "changes": []
+    },
+    {
+      "key": [
+        "B",
+        "001"
+      ],
+      "counts": [
+        1,
+        0
+      ],
+      "problems": [
+        "missing_target"
+      ],
+      "changes": []
+    },
+    {
+      "key": [
+        "B",
+        "004"
+      ],
+      "counts": [
+        0,
+        1
+      ],
+      "problems": [
+        "missing_source"
+      ],
+      "changes": []
+    }
+  ]
+}
